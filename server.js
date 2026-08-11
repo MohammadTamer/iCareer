@@ -18,14 +18,30 @@ const MIME_TYPES = {
 
 const server = http.createServer((req, res) => {
     let reqUrl = req.url.split('?')[0];
+    try {
+        reqUrl = decodeURIComponent(reqUrl);
+    } catch (e) {
+        res.writeHead(400);
+        res.end('400 Bad Request');
+        return;
+    }
+
     if (reqUrl === '/') {
         reqUrl = '/login.html';
     }
 
     const filePath = path.join(PUBLIC_DIR, reqUrl);
+    const normalizedPath = path.resolve(filePath);
 
     // Prevent directory traversal attacks
-    if (!filePath.startsWith(PUBLIC_DIR)) {
+    if (!normalizedPath.startsWith(PUBLIC_DIR + path.sep) && normalizedPath !== PUBLIC_DIR) {
+        res.writeHead(403);
+        res.end('403 Forbidden');
+        return;
+    }
+
+    // Prevent serving the server source file
+    if (normalizedPath === __filename) {
         res.writeHead(403);
         res.end('403 Forbidden');
         return;
@@ -39,6 +55,9 @@ const server = http.createServer((req, res) => {
             if (err.code === 'ENOENT') {
                 res.writeHead(404, { 'Content-Type': 'text/html' });
                 res.end('<h1>404 Not Found</h1><p><a href="/login.html">Return to Login</a></p>');
+            } else if (err.code === 'EISDIR') {
+                res.writeHead(403, { 'Content-Type': 'text/html' });
+                res.end('<h1>403 Forbidden</h1><p>Directory access is forbidden.</p>');
             } else {
                 res.writeHead(500);
                 res.end(`Server Error: ${err.code}`);

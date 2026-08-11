@@ -176,12 +176,17 @@ function initLoginForm() {
     const passwordInput = document.getElementById('loginPassword');
     const rememberCheckbox = document.getElementById('rememberMe');
 
-    // Pre-fill email if passed in query param (e.g. redirected from Sign Up)
+    // Pre-fill email if passed in query param or saved from Remember Me
     const urlParams = new URLSearchParams(window.location.search);
     const paramEmail = urlParams.get('registeredEmail');
+    const rememberedEmail = localStorage.getItem('remembered_user');
+
     if (paramEmail && emailInput) {
         emailInput.value = paramEmail;
         showToast('Account registered! You can now log in.', 'success', 5000);
+    } else if (rememberedEmail && emailInput) {
+        emailInput.value = rememberedEmail;
+        if (rememberCheckbox) rememberCheckbox.checked = true;
     }
 
     // Real-time Validation Blur Events
@@ -248,6 +253,8 @@ function initLoginForm() {
         if (foundUser) {
             if (rememberCheckbox && rememberCheckbox.checked) {
                 localStorage.setItem('remembered_user', email);
+            } else {
+                localStorage.removeItem('remembered_user');
             }
             showToast(`Welcome back, ${foundUser.name}! Authentication successful.`, 'success');
             // Reset form
@@ -544,6 +551,7 @@ function initTermsModal() {
     if (openBtn) {
         openBtn.addEventListener('click', (e) => {
             e.preventDefault();
+            e.stopPropagation();
             modal.classList.add('is-open');
         });
     }
