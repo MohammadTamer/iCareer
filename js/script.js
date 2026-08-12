@@ -256,11 +256,11 @@ function initLoginForm() {
             } else {
                 localStorage.removeItem('remembered_user');
             }
-            showToast(`Welcome back, ${foundUser.name}! Authentication successful.`, 'success');
-            // Reset form
-            form.reset();
-            resetField('loginEmail');
-            resetField('loginPassword');
+            showToast(`Welcome back, ${foundUser.name}! Redirecting...`, 'success');
+            localStorage.setItem('active_session', JSON.stringify(foundUser));
+            setTimeout(() => {
+                window.location.href = 'dashboard.html';
+            }, 1000);
         } else {
             setFieldError('loginPassword', 'Invalid email or password credentials');
             showToast('Invalid email or password. Try demo@example.com / Password123!', 'error', 5000);
